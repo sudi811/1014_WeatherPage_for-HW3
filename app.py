@@ -1,9 +1,17 @@
-import streamlit as st
+import html
+import logging
+from pathlib import Path
 import sqlite3
+
+import folium
 import pandas as pd
 import plotly.express as px
-import folium
+import streamlit as st
 from streamlit_folium import st_folium
+
+from validator import validate_forecast_record
+
+logger = logging.getLogger(__name__)
 
 # 設定網頁標題與寬版排版
 st.set_page_config(layout="wide", page_title="台灣區域天氣預報")
@@ -56,9 +64,44 @@ st.markdown("""
     </div>
 """, unsafe_allow_html=True)
 
-conn = sqlite3.connect("data.db")
-query_all = "SELECT regionName, dataDate, MinT, MaxT FROM TemperatureForecasts"
-df_all = pd.read_sql_query(query_all, conn)
+def load_validated_forecasts(db_path: str = "data.db") -> pd.DataFrame:
+    """以 SQLite URI 唯讀最小權限讀取預報資料，並依資料契約過濾異常紀錄。"""
+    target = Path(db_path)
+    if not target.is_file():
+        logger.error("ERR-DB-001: Database file missing at %s", target.name)
+        st.error("系統暫時無法載入氣象預報資料，請稍後再試（事件代碼：ERR-DB-001）。")
+        st.stop()
+
+    conn = None
+    try:
+        db_uri = f"{target.resolve().as_uri()}?mode=ro"
+        conn = sqlite3.connect(db_uri, uri=True)
+        query_all = "SELECT regionName, dataDate, MinT, MaxT FROM TemperatureForecasts"
+        raw_df = pd.read_sql_query(query_all, conn)
+    except (sqlite3.Error, pd.errors.DatabaseError) as exc:
+        logger.error("ERR-DB-002: Database query failed (%s)", type(exc).__name__)
+        st.error("氣象資料讀取異常，請稍後再試（事件代碼：ERR-DB-002）。")
+        st.stop()
+    finally:
+        if conn is not None:
+            conn.close()
+
+    valid_rows = []
+    for idx, record in enumerate(raw_df.to_dict(orient="records")):
+        is_valid, reason = validate_forecast_record(record)
+        if is_valid:
+            valid_rows.append(record)
+        else:
+            logger.warning("ERR-DATA-001: Row %d rejected (%s)", idx, reason)
+
+    if not valid_rows:
+        st.error("目前無通過完整性驗證的氣象預報資料（事件代碼：ERR-DATA-002）。")
+        st.stop()
+
+    return pd.DataFrame(valid_rows)
+
+
+df_all = load_validated_forecasts("data.db")
 region_names = df_all["regionName"].unique()
 
 region_coords = {
@@ -89,15 +132,19 @@ with col1:
             latest_row = region_latest.iloc[0]
             min_t = latest_row["MinT"]
             max_t = latest_row["MaxT"]
+            safe_region = html.escape(str(region))
+            safe_date = html.escape(str(latest_row["dataDate"]))
+            safe_min_t = html.escape(str(min_t))
+            safe_max_t = html.escape(str(max_t))
             popup_html = f"""
             <div style='font-family: sans-serif; font-size: 13px; line-height: 1.5;'>
-                <b style='color:#2C5E7A;'>{region}</b><br>
-                預報日期: {latest_row['dataDate']}<br>
-                <span style='color: #4A90E2;'>❄️ 最低溫: {min_t}°C</span><br>
-                <span style='color: #E25C5C;'>🔥 最高溫: {max_t}°C</span>
+                <b style='color:#2C5E7A;'>{safe_region}</b><br>
+                預報日期: {safe_date}<br>
+                <span style='color: #4A90E2;'>❄️ 最低溫: {safe_min_t}°C</span><br>
+                <span style='color: #E25C5C;'>🔥 最高溫: {safe_max_t}°C</span>
             </div>
             """
-            tooltip_text = f"{region}: {min_t}°C ~ {max_t}°C"
+            tooltip_text = f"{safe_region}: {safe_min_t}°C ~ {safe_max_t}°C"
             is_selected = (region == selected_region)
             folium.CircleMarker(
                 location=coords,
@@ -144,6 +191,6 @@ with col2:
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-st.markdown(f"<div class='card'><h3 class='section-title'>📊 {selected_region} 一週預報詳細數據表</h3></div>", unsafe_allow_html=True)
+safe_selected_region = html.escape(str(selected_region))
+st.markdown(f"<div class='card'><h3 class='section-title'>📊 {safe_selected_region} 一週預報詳細數據表</h3></div>", unsafe_allow_html=True)
 st.dataframe(df_selected, use_container_width=True)
-conn.close()

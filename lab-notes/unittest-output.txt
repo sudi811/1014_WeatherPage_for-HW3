@@ -1,0 +1,21 @@
+test_T01_valid_baseline_fixture (test_validator.TestWeatherValidator.test_T01_valid_baseline_fixture)
+T01: 原始合法合成樣本 -> 預期接受 (R01-R04)。 ... ok
+test_T02_lower_boundary_temperature (test_validator.TestWeatherValidator.test_T02_lower_boundary_temperature)
+T02: 最低溫等於合理下界 -20°C -> 預期接受 (R03 下界)。 ... ok
+test_T03_upper_boundary_temperature (test_validator.TestWeatherValidator.test_T03_upper_boundary_temperature)
+T03: 最高溫等於合理上界 50°C -> 預期接受 (R03 上界)。 ... ok
+test_T04_out_of_range_temperature (test_validator.TestWeatherValidator.test_T04_out_of_range_temperature)
+T04: 最高溫 51°C 超出合理上界 -> 預期拒絕 (R03 數值範圍)。 ... ok
+test_T05_min_temp_greater_than_max_temp (test_validator.TestWeatherValidator.test_T05_min_temp_greater_than_max_temp)
+T05: MinT=28 > MaxT=22 跨欄位矛盾 -> 預期拒絕 (R04 溫度一致性)。 ... ok
+test_T06_missing_required_region_name (test_validator.TestWeatherValidator.test_T06_missing_required_region_name)
+T06: 缺少必要欄位 regionName -> 預期拒絕 (R01 必填檢查)。 ... ok
+test_T07_string_temperature_type_mismatch (test_validator.TestWeatherValidator.test_T07_string_temperature_type_mismatch)
+T07: MinT 為字串 '22' 型態不符 -> 預期拒絕 (R02 型態檢查)。 ... ok
+test_T08_malicious_html_region_rejected (test_validator.TestWeatherValidator.test_T08_malicious_html_region_rejected)
+T08: regionName 含惡意 HTML/XSS 標籤不在白名單 -> 預期拒絕 (R02 白名單與防注入)。 ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.084s
+
+OK

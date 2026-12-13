@@ -1,0 +1,23 @@
+# 環境變數與機密設定（禁止提交真實金鑰）
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python 編譯快取與虛擬環境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+hw3-audit-env/
+
+# 測試快取與暫存資料庫副本
+.pytest_cache/
+.coverage
+*.sqlite-journal
+*.db-journal
+*.db-wal
+*.db-shm
+tmp_*.db

@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "description": "HW3 固定教學合成氣象測試樣本（非即時 CWA 真實觀測值，僅供單元測試重現使用）",
+    "schema_target": "TemperatureForecasts"
+  },
+  "sample_record": {
+    "regionName": "中部地區",
+    "dataDate": "2026-11-23",
+    "MinT": 22,
+    "MaxT": 28
+  }
+}
