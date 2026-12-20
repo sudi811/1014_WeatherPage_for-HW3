@@ -64,6 +64,7 @@ st.markdown("""
     </div>
 """, unsafe_allow_html=True)
 
+@st.cache_data(ttl=600, show_spinner=False)
 def load_validated_forecasts(db_path: str = "data.db") -> pd.DataFrame:
     """以 SQLite URI 唯讀最小權限讀取預報資料，並依資料契約過濾異常紀錄。"""
     target = Path(db_path)

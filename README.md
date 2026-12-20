@@ -11,9 +11,14 @@
 
 ---
 
-## 🛡️ HW3 資安弱點掃描與安全修補報告（Secure SDLC）
+## 🛡️ HW3 資安弱點掃描與安全修補報告（OWASP Top 10 & Secure SDLC）
 
-本儲存庫為 HW1 氣象網站之 **HW3 資安檢測與防禦加固獨立作業副本**（基準版本：`commit 9e99aae`），依循課程白皮書 **SCAN → PROPOSE → FIX → RE-SCAN → VERIFY** 五階段安全開發閉環完成：
+![一頁式中文安全掃描資訊圖表](lab-notes/security-infographic.png)
+
+- 📕 **完整 PDF 正式報告**：[`lab-notes/HW3_氣象網站安全掃描與修補報告.pdf`](lab-notes/HW3_氣象網站安全掃描與修補報告.pdf)
+- 📄 **完整 Markdown 報告（四階段 + F-01~F-06 九大欄位 + NOT TESTED 清單）**：[`lab-notes/final-security-report.md`](lab-notes/final-security-report.md)
+
+本儲存庫為 HW1 氣象網站之 **HW3 資安檢測與防禦加固獨立作業副本**（唯讀審查基準版本：`commit 9e99aae`），依循 **OWASP Top 10 (2021)** 與課程白皮書 **SCAN → PROPOSE → FIX → RE-SCAN → VERIFY** 五階段安全開發閉環完成：
 
 1. **弱點掃描（WSL Kali Linux）**：
    - **SAST 靜態分析（`Bandit 1.9.4`）**：修補前（135 行）與修補後（全專案 307 行）均為 **0 告警**（見 [`lab-notes/bandit-before.txt`](lab-notes/bandit-before.txt)、[`lab-notes/bandit-after.txt`](lab-notes/bandit-after.txt)）。
