@@ -1,5 +1,6 @@
 # 台灣區域天氣預報網站：靜態安全審查與修補報告 (`final-security-report.md`)
 
+- **學號與姓名**：5115050001 李珮華
 - **專案名稱**：台灣區域天氣預報互動式地圖（`1014_WeatherPage`）
 - **原始專案（HW1）**：`https://github.com/sudi811/1014_WeatherPage`
 - **作業獨立副本（HW3）**：`https://github.com/sudi811/1014_WeatherPage_for-HW3`
